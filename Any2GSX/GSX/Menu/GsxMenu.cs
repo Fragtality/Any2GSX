@@ -112,11 +112,13 @@ namespace Any2GSX.GSX.Menu
                 AddMenuCallback(GsxConstants.MenuRefuelLevel, OnRefuelLevelQuestion);
                 AddMenuCallback(GsxConstants.MenuRemoveStairs, OnRemoveStairQuestion);
                 AddMenuCallback(GsxConstants.MenuUseAirStairs, OnUseAirStairQuestion);
+                AddMenuCallback(GsxConstants.MenuJetwayTitle, OnMultiJetwayMenu);
                 AddMenuCallback(GsxConstants.MenuPushbackDirection, OnPushDirectionSelection);
                 AddMenuCallback(GsxConstants.MenuPushbackInterrupt, OnPushInterruptQuestion);
                 Controller.ServiceDeice.OnStateChanged += OnDeiceStateChanged;
 
                 StateStore.Add(StateVar.NoJetwayDetected, false, true, true);
+                StateStore.Add(StateVar.MultiJetwayDetected, false, true, true);
                 StateStore.Add(StateVar.WasFollowMeAnswered, false, true, true);
                 StateStore.Add(StateVar.WasOperatorPreferred, false, true, false);
                 StateStore.Add(StateVar.WasStairRemoved, false, true, true);
@@ -319,6 +321,17 @@ namespace Any2GSX.GSX.Menu
 
                 Logger.Information($"Automation: Answering Airstair Question with '{GetMenuLine(num - 1)}'");
                 await Select(num);
+            }
+        }
+
+        protected virtual async Task OnMultiJetwayMenu(IGsxMenu menu)
+        {
+            Logger.Debug($"Operate (Multi) Jetway Question active");
+            StateStore[StateVar.MultiJetwayDetected] = MenuLines.Count > 2;
+            if (Profile.RunAutomationService)
+            {
+                Logger.Information($"Automation: Answering Jetway Question with '{GetMenuLine(0)}'");
+                await Select(1);
             }
         }
 

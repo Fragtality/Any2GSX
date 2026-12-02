@@ -226,6 +226,7 @@ namespace Any2GSX.UI.Views.Plugins
                     {
                         ViewModel.AppService.PluginController.RefreshChannels();
                         ViewModel.ModelInstalledChannels.NotifyCollectionChanged();
+                        AppService.Instance.NotifyProfileChanged();
                     }
                     else
                         MessageBox.Show($"Failed to install Channel Definition", "Installation failed", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -282,19 +283,28 @@ namespace Any2GSX.UI.Views.Plugins
                     }
 
                     if (await ViewModel.PluginRepo.InstallPluginFromRepo(ViewModel.PluginRepo.Plugins.Where((kv) => kv.Value.Id == plugin.Id).FirstOrDefault().Key) == null)
-                        MessageBox.Show($"Failed to install Plugin", "Installation failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                        MessageBox.Show($"Failed to install Plugin '{plugin.Id}'", "Installation failed", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
 
                 var updatedChannels = PluginController.Channels?.Values?.Where(p => p.HasUpdateAvail);
                 foreach (var channel in updatedChannels)
                 {
                     if (await ViewModel.PluginRepo.InstallChannelFromRepo(ViewModel.PluginRepo.Channels.Where((kv) => kv.Value.Id == channel.Id).FirstOrDefault().Key) == false)
-                        MessageBox.Show($"Failed to install Channel Definition", "Installation failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                        MessageBox.Show($"Failed to install Channel Definition '{channel.Id}'", "Installation failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+
+                var updatedProfiles = ViewModel?.PluginRepo?.Profiles?.Where(p => p.Value.HasUpdateAvail);
+                foreach (var profile in updatedProfiles)
+                {
+                    if (await ViewModel?.PluginRepo?.ImportProfileFromRepo(profile.Key, profile.Value) == false)
+                        MessageBox.Show($"Failed to install Profile '{profile.Key}'", "Installation failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                    profile.Value.HasUpdateAvail = false;
                 }
 
                 ViewModel.AppService.PluginController.RefreshPlugins();
                 ViewModel.AppService.PluginController.RefreshChannels();
                 AppService.Instance.NotifyProfileCollectionChanged();
+                AppService.Instance.NotifyProfileChanged();
                 await ViewModel.Refresh();
             }
             catch (Exception ex)

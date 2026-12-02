@@ -21,6 +21,7 @@ namespace Any2GSX.GSX
         RunDepartureOnArrival,
         SkippedToTurn,
         NoJetwayDetected,
+        MultiJetwayDetected,
         WasFollowMeAnswered,
         WasOperatorPreferred,
         WasStairRemoved,

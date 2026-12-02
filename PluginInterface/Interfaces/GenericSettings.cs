@@ -50,6 +50,7 @@ namespace Any2GSX.PluginInterface.Interfaces
         public const string OptionAircraftGsxGpu = "Generic.Option.Aircraft.GsxGpu";
         public const string OptionAircraftGsxProgFuel = "Generic.Option.Aircraft.GsxProgFuel";
         public const string OptionAircraftDoorPreferred = "Generic.Option.Aircraft.DoorPreferred";
+        public const string OptionAircraftDoorMultiJetway = "Generic.Option.Aircraft.MultiJetway";
         public const string OptionAircraftDoorMapPax1 = "Generic.Option.Aircraft.DoorMapPax1";
         public const string OptionAircraftDoorMapPax2 = "Generic.Option.Aircraft.DoorMapPax2";
         public const string OptionAircraftDoorMapPax3 = "Generic.Option.Aircraft.DoorMapPax3";
@@ -416,6 +417,16 @@ namespace Any2GSX.PluginInterface.Interfaces
             };
             list.Add(setting);
 
+            setting = new PluginSetting()
+            {
+                Key = OptionAircraftDoorMultiJetway,
+                Type = PluginSettingType.Bool,
+                DefaultValue = false,
+                Description = "Operate both Exits on Multi-Jetway:",
+                EnumValues = [],
+                Tooltip = "Operate both Front-Doors when the Multi-Jetways are detected (so both Exit1 and Exit2 regardless of preferred)."
+            };
+            list.Add(setting);
             //Door Mappings
             setting = new PluginSetting()
             {

@@ -21,8 +21,8 @@ namespace Any2GSX.GSX.Services
 
         public override bool IsAvailable => Controller.GateServicesValid && State != GsxServiceState.NotAvailable && State != GsxServiceState.Unknown && Controller.StateStore[StateVar.NoJetwayDetected] == false;
         public virtual bool IsConnected => (ReadState() == GsxServiceState.Active && (ReadOperatingState() < GsxServiceState.Bypassed || ReadOperatingState() == GsxServiceState.Completed)) || (IsActive && ReadState() != GsxServiceState.Bypassed && ReadOperatingState() == GsxServiceState.Completed);
-        public virtual bool IsOperating => ReadState() == GsxServiceState.Requested || (ReadOperatingState() > GsxServiceState.Bypassed && ReadOperatingState() != GsxServiceState.Completed);
-        public virtual bool IsConnectable => IsAvailable && !IsConnected && !EvaluateCalled() && Controller.StateStore[StateVar.NoJetwayDetected] == false;
+        public virtual bool IsOperating => ReadState() == GsxServiceState.Requested || (ReadOperatingState() == GsxServiceState.Active);
+        public virtual bool IsConnectable => IsAvailable && !IsConnected && !IsOperating && !EvaluateCalled() && Controller.StateStore[StateVar.NoJetwayDetected] == false;
 
         public event Func<GsxServiceState, Task> OnOperationChanged;
 
@@ -74,6 +74,12 @@ namespace Any2GSX.GSX.Services
             }
         }
 
+        protected override void NotifyStateChange(GsxServiceState state)
+        {
+            StatesReceived.TryRemove(state, out _);
+            base.NotifyStateChange(state);
+        }
+
         protected override bool EvaluateCalled()
         {
             return base.EvaluateCalled() || IsOperating;
@@ -91,7 +97,7 @@ namespace Any2GSX.GSX.Services
 
         protected override Task<bool> DoCall()
         {
-            if (IsAvailable)
+            if (IsAvailable && !IsOperating)
                 return base.DoCall();
             else
                 return Task.FromResult(IsConnected || IsOperating);

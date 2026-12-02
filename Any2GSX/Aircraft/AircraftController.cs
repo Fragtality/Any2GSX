@@ -507,6 +507,17 @@ namespace Any2GSX.Aircraft
                     Logger.Information($"Open Preferred Door {door} for Jetway");
                     await Aircraft.SetDoor(door, true);
                 }
+
+                if (GsxController.StateStore[StateVar.MultiJetwayDetected] == true && await Aircraft.GetSupportMultiJetway())
+                {
+                    door = door == GsxDoor.PaxDoor1 ? GsxDoor.PaxDoor2 : GsxDoor.PaxDoor1;
+                    var aircraftDoor = Aircraft.GsxDoorMapping[door];
+                    if (aircraftDoor != AircraftDoor.None && !await Aircraft.GetDoor(door))
+                    {
+                        Logger.Information($"Open Non-Preferred Door {door} for Jetway");
+                        await Aircraft.SetDoor(door, true);
+                    }
+                }
             }
 
             if (GsxController.HasGateStair && GsxController.ServiceStairs.IsConnected && SettingProfile.DoorPaxHandling && SettingProfile.DoorStairHandling)
@@ -543,13 +554,25 @@ namespace Any2GSX.Aircraft
                     await Aircraft.SetCustomStairsFront(false);
                 }
 
-                if (SettingProfile.DoorPaxHandling && PluginCapabilities.HasDoorSyncPaxJetway && !handled && service.IsActive)
+                if (SettingProfile.DoorPaxHandling && PluginCapabilities.HasDoorSyncPaxJetway && !handled && service.State != GsxServiceState.Active)
                 {
-                    bool target = true;
-                    if (await Aircraft.IsDoorCustom(gsxDoor) && target != await Aircraft.GetDoor(gsxDoor))
+                    bool target = false;
+                    if (target != await Aircraft.GetDoor(gsxDoor))
                     {
-                        Logger.Debug($"Set target={target} OnJetwayStateChange IsActive on Door {gsxDoor} ({aircraftDoor})");
+                        Logger.Debug($"Set target={target} OnJetwayStateChange Non-Active on Door {gsxDoor} ({aircraftDoor})");
                         await Aircraft.SetDoor(gsxDoor, target);
+                    }
+
+                    if (GsxController.StateStore[StateVar.MultiJetwayDetected] == true && await Aircraft.GetSupportMultiJetway())
+                    {
+                        gsxDoor = gsxDoor == GsxDoor.PaxDoor1 ? GsxDoor.PaxDoor2 : GsxDoor.PaxDoor1;
+                        aircraftDoor = Aircraft.GsxDoorMapping[gsxDoor];
+                        Logger.Debug($"Multi-Jetway Door {gsxDoor} ({aircraftDoor})");
+                        if (aircraftDoor != AircraftDoor.None && target != await Aircraft.GetDoor(gsxDoor))
+                        {
+                            Logger.Debug($"Set target={target} OnJetwayStateChange Non-Active on Door {gsxDoor} ({aircraftDoor})");
+                            await Aircraft.SetDoor(gsxDoor, target);
+                        }
                     }
                 }
             }
@@ -572,13 +595,24 @@ namespace Any2GSX.Aircraft
                     await Aircraft.SetCustomStairsFront(false);
                 }
 
-                if (SettingProfile.DoorPaxHandling && PluginCapabilities.HasDoorSyncPaxJetway && !handled && state == GsxServiceState.Active)
+                if (SettingProfile.DoorPaxHandling && PluginCapabilities.HasDoorSyncPaxJetway && !handled && state == GsxServiceState.Completed && GsxController.JetwayState == GsxServiceState.Active)
                 {
-                    bool target = false;
-                    if (await Aircraft.IsDoorCustom(gsxDoor) && target != await Aircraft.GetDoor(gsxDoor))
+                    bool target = true;
+                    if (target != await Aircraft.GetDoor(gsxDoor))
                     {
-                        Logger.Debug($"Set target={target} OnJetwayOperationChange IsActive on Door {gsxDoor} ({aircraftDoor})");
+                        Logger.Debug($"Set target={target} OnJetwayOperationChange Completed/Active on Door {gsxDoor} ({aircraftDoor})");
                         await Aircraft.SetDoor(gsxDoor, target);
+                    }
+
+                    if (GsxController.StateStore[StateVar.MultiJetwayDetected] == true && await Aircraft.GetSupportMultiJetway())
+                    {
+                        gsxDoor = gsxDoor == GsxDoor.PaxDoor1 ? GsxDoor.PaxDoor2 : GsxDoor.PaxDoor1;
+                        aircraftDoor = Aircraft.GsxDoorMapping[gsxDoor];
+                        if (aircraftDoor != AircraftDoor.None && target != await Aircraft.GetDoor(gsxDoor))
+                        {
+                            Logger.Debug($"Set target={target} OnJetwayOperationChange Completed/Active on Door {gsxDoor} ({aircraftDoor})");
+                            await Aircraft.SetDoor(gsxDoor, target);
+                        }
                     }
                 }
             }

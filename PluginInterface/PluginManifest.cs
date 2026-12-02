@@ -31,6 +31,8 @@ namespace Any2GSX.PluginInterface
         public virtual List<string> HideGenericSettings { get; set; } = [];
         public virtual string InstallUsageNotes { get; set; }
         public virtual JsonElement PluginDefaultProfile { get; set; }
+        public Dictionary<string, JsonElement> UpdateProfileProperties { get; set; } = [];
+        public Dictionary<string, JsonElement> UpdatePluginSettings { get; set; } = [];
 
         public static PluginManifest ReadManifest(string manifestFile)
         {

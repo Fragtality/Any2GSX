@@ -40,6 +40,9 @@ namespace Any2GSX.Plugins
                 {
                     if (Manifest?.PluginDefaultProfile is JsonElement element)
                         SetPluginProfile(element);
+
+                    UpdatePluginDefaultProfile();
+
                     result = Manifest;
                 }
             }
@@ -93,6 +96,59 @@ namespace Any2GSX.Plugins
             {
                 Logger.Debug($"Adding Default Plugin Profile");
                 AppService.Instance.AddSettingProfile(profile);
+            }
+        }
+
+        protected virtual void UpdatePluginDefaultProfile()
+        {
+            string name = $"Plugin Default - {Manifest.Id}";
+            var query = Config.SettingProfiles.Where(p => p.Name.Equals(name, StringComparison.InvariantCultureIgnoreCase));
+            if (Manifest != null && query.Any())
+            {
+                var profile = query.First();
+                bool result = false;
+                if (Manifest.UpdateProfileProperties.Count > 0)
+                {
+                    Logger.Debug($"Updating {Manifest.UpdateProfileProperties.Count} Profile Properties for Plugin Version {Manifest.VersionPlugin.ToString(3)}");
+                    result = true;
+                    foreach (var prop in Manifest.UpdateProfileProperties)
+                    {
+                        try
+                        {
+                            if (profile.HasProperty(prop.Key))
+                                profile.SetPropertyValue(prop.Key, SettingProfile.GetObjectFromElement(prop.Value));
+                            else
+                                Logger.Warning($"Profile Property '{prop.Key}' does not exist");
+                        }
+                        catch
+                        {
+                            Logger.Error($"Error while updating Profile Property '{prop.Key}'");
+                        }
+                    }
+                }
+
+                if (Manifest.UpdatePluginSettings.Count > 0)
+                {
+                    Logger.Debug($"Updating {Manifest.UpdatePluginSettings.Count} Plugin Settings for Plugin Version {Manifest.VersionPlugin.ToString(3)}");
+                    result = true;
+                    foreach (var setting in Manifest.UpdatePluginSettings)
+                    {
+                        try
+                        {
+                            profile.SetSetting(setting.Key, SettingProfile.GetObjectFromElement(setting.Value));
+                        }
+                        catch
+                        {
+                            Logger.Error($"Error while updating Plugin Setting '{setting.Key}'");
+                        }
+                    }
+                }
+
+                if (result)
+                {
+                    profile.ProfileVersion = Manifest.VersionPlugin;
+                    Config.SaveConfiguration();
+                }
             }
         }
 

@@ -111,9 +111,12 @@
     {
       "Name": "default",
       "PluginId": "generic",
+      "ProfileVersion": "0.0.0",
       "ChannelFileId": "generic",
       "IsReadOnly": true,
       "ProfileMatches": [],
+      "UpdateProfileProperties": {},
+      "UpdatePluginSettings": {},
       "PilotsDeckIntegration": false,
       "FuelRoundUp100": true,
       "RandomizePax": true,

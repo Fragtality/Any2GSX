@@ -89,6 +89,12 @@ namespace Any2GSX.GSX.Services
         {
             return state == GsxServiceState.Completed;
         }
+        protected override void NotifyStateChange(GsxServiceState state)
+        {
+            StatesReceived.TryRemove(state, out _);
+            base.NotifyStateChange(state);
+        }
+
 
         protected override bool EvaluateCalled()
         {

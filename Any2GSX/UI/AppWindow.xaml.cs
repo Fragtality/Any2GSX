@@ -86,7 +86,7 @@ namespace Any2GSX.UI
         public virtual void SetPluginUpdateNotice()
         {
             LabelPluginUpdate.Inlines.Clear();
-            LabelPluginUpdate.Inlines.Add("Plugin/Channel Updates available!");
+            LabelPluginUpdate.Inlines.Add("Plugin/Channel/Profile Updates available!");
             PanelPluginUpdate.Visibility = Visibility.Visible;
         }
 

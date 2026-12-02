@@ -915,6 +915,11 @@ namespace Any2GSX.PluginInterface
             await CloseAllCustomDoors();
         }
 
+        public virtual Task<bool> GetSupportMultiJetway()
+        {
+            return Task.FromResult(ISettingProfile?.GetSetting<bool>(GenericSettings.OptionAircraftDoorMultiJetway) ?? false);
+        }
+
         public async Task<bool> GetHasAirStairs()
         {
             return await GetHasAirStairForward() || await GetHasAirStairAft();

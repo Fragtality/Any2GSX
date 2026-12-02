@@ -1249,6 +1249,14 @@ namespace Any2GSX.Aircraft
                 return base.CloseAllCustomDoors();
         }
 
+        public override Task<bool> GetSupportMultiJetway()
+        {
+            if (HasLuaFunction(out LuaFunction func))
+                return CallLua<bool>(func);
+            else
+                return base.GetSupportMultiJetway();
+        }
+
         public override Task<bool> GetHasAirStairForward()
         {
             if (HasLuaFunction(out LuaFunction func))

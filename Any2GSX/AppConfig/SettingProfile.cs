@@ -24,9 +24,12 @@ namespace Any2GSX.AppConfig
         public virtual bool IsDefault => Name?.Equals(DefaultId, StringComparison.InvariantCultureIgnoreCase) == true;
         public virtual string Name { get; set; } = DefaultId;
         public virtual string PluginId { get; set; } = GenericId;
+        public virtual Version ProfileVersion { get; set; } = new Version("0.0.0");
         public virtual string ChannelFileId { get; set; } = GenericId;
         public virtual bool IsReadOnly { get; set; } = false;
         public virtual List<ProfileMatching> ProfileMatches { get; set; } = [];
+        public virtual Dictionary<string, object> UpdateProfileProperties { get; set; } = [];
+        public virtual Dictionary<string, object> UpdatePluginSettings { get; set; } = [];
 
         public virtual void Copy(SettingProfile profile)
         {
@@ -350,7 +353,26 @@ namespace Any2GSX.AppConfig
             return GetSetting<T>($"{GenericIdUpper}.Option.{key}");
         }
 
-        public virtual object GetObjectFromElement<T>(JsonElement element)
+        public static object GetObjectFromElement(JsonElement element)
+        {
+            object value;
+            if ((element.ValueKind == JsonValueKind.True || element.ValueKind == JsonValueKind.False))
+                value = element.GetBoolean();
+            else if (element.ValueKind == JsonValueKind.Number && element.TryGetDouble(out double dblValue))
+                value = dblValue;
+            else if (element.ValueKind == JsonValueKind.Number && element.TryGetInt32(out int intValue))
+                value = intValue;
+            else if (element.ValueKind == JsonValueKind.Number && element.TryGetInt32(out int enumValue))
+                value = enumValue;
+            else if (element.ValueKind == JsonValueKind.String)
+                value = element.GetString();
+            else
+                value = element.GetRawText();
+
+            return value;
+        }
+
+        public static object GetObjectFromElement<T>(JsonElement element)
         {
             object value;
             if (typeof(T) == typeof(bool) && (element.ValueKind == JsonValueKind.True || element.ValueKind == JsonValueKind.False))
@@ -452,6 +474,55 @@ namespace Any2GSX.AppConfig
             }
             else
                 return false;
+        }
+
+        //Update
+        public virtual bool UpdateProfile(Version profileVersion)
+        {
+            bool result = false;
+            if (UpdateProfileProperties.Count > 0)
+            {
+                Logger.Debug($"Updating {UpdateProfileProperties.Count} Profile Properties for Profile Version {profileVersion.ToString(3)}");
+                result = true;
+                foreach (var prop in UpdateProfileProperties)
+                {
+                    try
+                    {
+                        if (this.HasProperty(prop.Key))
+                            this.SetPropertyValue(prop.Key, prop.Value);
+                        else
+                            Logger.Warning($"Profile Property '{prop.Key}' does not exist");
+                    }
+                    catch
+                    {
+                        Logger.Error($"Error while updating Profile Property '{prop.Key}'");
+                    }
+                }
+                UpdateProfileProperties.Clear();
+            }
+
+            if (UpdatePluginSettings.Count > 0)
+            {
+                Logger.Debug($"Updating {UpdatePluginSettings.Count} Plugin Settings for Profile Version {profileVersion.ToString(3)}");
+                result = true;
+                foreach (var setting in UpdatePluginSettings)
+                {
+                    try
+                    {
+                        this.SetSetting(setting.Key, setting.Value);
+                    }
+                    catch
+                    {
+                        Logger.Error($"Error while updating Plugin Setting '{setting.Key}'");
+                    }
+                }
+                UpdatePluginSettings.Clear();
+            }
+
+            if (result)
+                this.ProfileVersion = profileVersion;
+
+            return result;
         }
 
         //Profile Matching

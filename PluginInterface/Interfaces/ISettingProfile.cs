@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Any2GSX.PluginInterface.Interfaces
 {
@@ -6,6 +7,7 @@ namespace Any2GSX.PluginInterface.Interfaces
     {
         public string Name { get; }
         public string PluginId { get; }
+        public Version ProfileVersion { get; }
 
         //PilotsDeck
         public bool PilotsDeckIntegration { get; }
@@ -110,5 +112,6 @@ namespace Any2GSX.PluginInterface.Interfaces
         public bool SetSetting(string key, object value);
         public bool SetPluginSetting(string key, object value);
         public bool SetGenericSetting(string key, object value);
+        public bool UpdateProfile(Version profileVersion);
     }
 }

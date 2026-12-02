@@ -381,10 +381,7 @@ namespace Any2GSX
             }
             catch (Exception ex)
             {
-                //if (ex is not TaskCanceledException)
                 Logger.LogException(ex);
-                //else
-                //    Logger.Error("Task Cancel during Session Init");
             }
             IsSessionChangeActive = false;
 

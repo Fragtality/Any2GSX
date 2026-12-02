@@ -149,6 +149,9 @@ namespace Any2GSX.PluginInterface.Interfaces.GSX
         public static string MenuRefuelLevel { get; } = "Select refueling";
         public static string MenuRefuelLevelCustom { get; } = "Custom refueling";
         public static string MenuNoJetway { get; } = "No Jetways here";
+        public static string MenuJetwayTitle { get; } = "Operate Jetways";
+        public static string MenuJetwayAutoDock { get; } = "Auto dock";
+        public static string MenuJetwayAutoUndock { get; } = "Undock all";
         public static string MenuRemoveStairs { get; } = "Remove the stairs?";
         public static string MenuUseAirStairs { get; } = "Use airplane's own airstairs?";
         public static readonly Dictionary<GsxStopPush, string[]> MenuLinesPush = new()

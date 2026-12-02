@@ -67,6 +67,17 @@ namespace Any2GSX.GSX.Automation.Phases
             if (Tracker.IsActive(AppNotification.GateSelect) || Tracker.IsActive(AppNotification.GateMove) || ServicePushBack.IsRunning)
                 return;
 
+            //Initial FOB/Payload
+            if (AircraftController.IsAircraftConnected && !GsxController.IsWalkaround && GsxController.IsSessionReady && Store[StateVar.InitialFuelPayloadSet] == false && Store[StateVar.InitialFuelPayloadQueued] == false)
+            {
+                Store[StateVar.InitialFuelPayloadQueued] = true;
+                _ = TaskTools.RunDelayed(async () =>
+                {
+                    await AircraftController.SetInitialFuelPayload();
+                    Store[StateVar.InitialFuelPayloadSet] = true;
+                }, 2000, RequestToken);
+            }
+
             if (Store[StateVar.ExecutedReposition] == false)
                 Store[StateVar.ExecutedReposition] = CheckReposition();
 
@@ -81,17 +92,6 @@ namespace Any2GSX.GSX.Automation.Phases
             }
             if (Store[StateVar.ExecutedReposition] == false && !IsWalkaround)
                 return;
-
-            //Initial FOB/Payload
-            if (AircraftController.IsAircraftConnected && !GsxController.IsWalkaround && GsxController.IsSessionReady && Store[StateVar.InitialFuelPayloadSet] == false && Store[StateVar.InitialFuelPayloadQueued] == false)
-            {
-                Store[StateVar.InitialFuelPayloadQueued] = true;
-                _ = TaskTools.RunDelayed(async () =>
-                {
-                    await AircraftController.SetInitialFuelPayload();
-                    Store[StateVar.InitialFuelPayloadSet] = true;
-                }, 2000, RequestToken);
-            }
 
             bool walkaroundSkipped = Store[StateVar.WalkaroundAfterNotified];
             //Jetway/Stairs

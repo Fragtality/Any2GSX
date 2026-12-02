@@ -383,7 +383,8 @@
                                                             CommandParameter="{Binding Description}">
                                                         <Image Source="../../Icons/info.png" Width="16" Height="16" Margin="0"/>
                                                     </Button>
-                                                    <TextBlock Text="{Binding Name}" HorizontalAlignment="Left" Style="{StaticResource TextBlockDefault}"/>
+                                                    <TextBlock Text="{Binding Name}" HorizontalAlignment="Left" Style="{StaticResource TextBlockDefault}"
+                                                               Foreground="{Binding HasUpdateAvail, Converter={StaticResource BoolColorConverter}}"/>
                                                 </StackPanel>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -392,7 +393,8 @@
                                     <DataGridTemplateColumn Header="Aircraft" MinWidth="224">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding Aircraft}" Margin="4,0,0,0" Style="{StaticResource TextBlockDefault}"/>
+                                                <TextBlock Text="{Binding Aircraft}" Margin="4,0,0,0" Style="{StaticResource TextBlockDefault}"
+                                                           Foreground="{Binding HasUpdateAvail, Converter={StaticResource BoolColorConverter}}"/>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
@@ -400,7 +402,8 @@
                                     <DataGridTemplateColumn Header="Author" MinWidth="142">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding Author}" Margin="4,0,0,0" Style="{StaticResource TextBlockDefault}"/>
+                                                <TextBlock Text="{Binding Author}" Margin="4,0,0,0" Style="{StaticResource TextBlockDefault}"
+                                                           Foreground="{Binding HasUpdateAvail, Converter={StaticResource BoolColorConverter}}"/>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
@@ -408,7 +411,8 @@
                                     <DataGridTemplateColumn Header="Version" MinWidth="72">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding Version}" HorizontalAlignment="Center"  Style="{StaticResource TextBlockDefault}"/>
+                                                <TextBlock Text="{Binding Version}" HorizontalAlignment="Center"  Style="{StaticResource TextBlockDefault}"
+                                                           Foreground="{Binding HasUpdateAvail, Converter={StaticResource BoolColorConverter}}"/>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>

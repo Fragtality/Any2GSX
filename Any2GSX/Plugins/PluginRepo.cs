@@ -12,6 +12,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
+using System.Windows;
 
 namespace Any2GSX.Plugins
 {
@@ -81,7 +82,7 @@ namespace Any2GSX.Plugins
 
         public virtual bool HasUpdates()
         {
-            return PluginController.Plugins?.Values?.Where(p => p.HasUpdateAvail)?.Any() == true || PluginController?.Channels?.Values?.Where(c => c.HasUpdateAvail)?.Any() == true;
+            return Profiles?.Values?.Where(p => p.HasUpdateAvail)?.Any() == true || PluginController?.HasUpdates() == true;
         }
 
         public virtual async Task RefreshPlugins()
@@ -105,7 +106,15 @@ namespace Any2GSX.Plugins
             var result = await GetProfiles();
             Profiles.Clear();
             foreach (var profile in result)
+            {
                 Profiles.Add(profile.Key, profile.Value);
+                var query = Config.SettingProfiles.Where(p => p.Name.Equals(profile.Value.ProfileName, StringComparison.InvariantCultureIgnoreCase));
+                if (query.Any())
+                {
+                    if (query.First().ProfileVersion != new Version("0.0.0"))
+                        profile.Value.HasUpdateAvail = query.First().ProfileVersion < profile.Value.VersionProfile;
+                }
+            }
         }
 
         public virtual string GetUrlCommit(string path)
@@ -285,21 +294,26 @@ namespace Any2GSX.Plugins
                     Logger.Warning($"SettingProfile json Data could not be parsed");
                     return result;
                 }
-                else
-                    profile.Name = manifest.Name;
 
                 var query = Config.SettingProfiles.Where(p => p.Name.Equals(profile.Name, StringComparison.InvariantCultureIgnoreCase));
+                bool import = true;
                 if (query.Any())
                 {
-                    Logger.Debug($"Profile already exists ({query.Count()}) - delete old");
-                    Config.SettingProfiles.RemoveAll(p => p.Name.Equals(profile.Name, StringComparison.InvariantCultureIgnoreCase));
+                    if (query.First().ProfileVersion >= profile.ProfileVersion && MessageBox.Show($"The Profile '{profile.Name}' is already installed.\r\nDo you want to reset it?", "Profile already exists", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                        import = false;
+                    else
+                    {
+                        Logger.Debug($"Profile already exists ({query.Count()}) - delete old");
+                        Config.SettingProfiles.RemoveAll(p => p.Name.Equals(profile.Name, StringComparison.InvariantCultureIgnoreCase));
+                    }
                 }
 
-                result = Config.ImportProfile(json);
+                if (import)
+                    result = Config.ImportProfile(json);
 
                 if (result && !string.IsNullOrWhiteSpace(profile.ChannelFileId)
-                    && profile.ChannelFileId != SettingProfile.GenericId && !PluginController.Channels.ContainsKey(profile.ChannelFileId)
-                    && Channels.Where(c => c.Value.Id.Equals(profile.ChannelFileId, StringComparison.InvariantCultureIgnoreCase)).Any())
+                        && profile.ChannelFileId != SettingProfile.GenericId && !PluginController.Channels.ContainsKey(profile.ChannelFileId)
+                        && Channels.Where(c => c.Value.Id.Equals(profile.ChannelFileId, StringComparison.InvariantCultureIgnoreCase)).Any())
                 {
                     Logger.Debug($"Installing missing Channel File '{profile.ChannelFileId}' from Repo");
                     var channelFile = Channels.Where(c => c.Value.Id.Equals(profile.ChannelFileId, StringComparison.InvariantCultureIgnoreCase)).First();
