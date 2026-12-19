@@ -16,7 +16,7 @@
   
   <PropertyGroup>
     <SourceRevisionId>build$([System.DateTime]::UtcNow.ToString("yyyy.MM.dd.HHmm"))</SourceRevisionId>
-    <Version>0.5.4</Version>
+    <Version>0.5.5</Version>
     <Title>$(AssemblyName)</Title>
     <Authors>Fragtality</Authors>
     <Company>Fragtality</Company>
@@ -32,12 +32,12 @@
   </Target>
 
   <ItemGroup>
-    <PackageReference Include="CFIT.AppFramework" Version="2026.336.20.2777" />
-    <PackageReference Include="CFIT.AppLogger" Version="2026.336.20.2724" />
-    <PackageReference Include="CFIT.AppTools" Version="2026.336.20.2743" />
-    <PackageReference Include="CFIT.SimConnectLib" Version="2026.336.20.2765" />
-    <PackageReference Include="Microsoft.Win32.SystemEvents" Version="11.0.0" />
-    <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
+    <PackageReference Include="CFIT.AppFramework" Version="2026.353.20.3128" />
+    <PackageReference Include="CFIT.AppLogger" Version="2026.353.20.2698" />
+    <PackageReference Include="CFIT.AppTools" Version="2026.353.20.2708" />
+    <PackageReference Include="CFIT.SimConnectLib" Version="2026.353.20.3113" />
+    <PackageReference Include="Microsoft.Win32.SystemEvents" Version="11.0.1" />
+    <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
   </ItemGroup>
 
   <Target Name="PreBuild" BeforeTargets="PreBuildEvent">
