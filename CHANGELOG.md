@@ -1,6 +1,18 @@
 # Changelog
 
 
+## v0.5.6
+
+### App
+- Updated .NET Packages
+
+### Installer
+- Set .NET 10.0.16 as Target
+
+### PluginInterface
+- Updated .NET Packages
+
+<br/><br/>
 ## v0.5.5
 
 ### App
